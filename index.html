@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf7ee">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TraceBell • Classroom cards</title>
+<link rel="stylesheet" href="style.css">
+<script src="model.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M10 5 3 12l7 7M4 12h10a6 6 0 0 1 6 6"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8z"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6m-6 10h6v-6M10 4H4v6m6 10H4v-6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+ <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8 8 0 1 1 2 8"/></symbol>
+</defs></svg>
+<header><div class="wide top">
+ <div class="brand"><svg class="bell" aria-hidden="true" viewBox="0 0 60 56">
+ <g stroke="#192e2e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+ <g transform="rotate(-11 30 28)"><circle cx="30" cy="9" r="5" fill="#f97751"/><circle cx="30" cy="44" r="7" fill="#f97751"/>
+ <path d="M12 36Q14 34 14 25A16 16 0 1 1 46 25Q46 33 49 36Q55 43 49 44H11Q5 42 12 36Z" fill="#ffca51"/>
+ <path d="M12 36h36M23 23v2m13-2v2M26 28q4 4 7 0" fill="none"/></g>
+ <path d="M6 24 2 20m6-3-2-6m43 1 3-5m0 11 6-2"/></g></svg>
+ TraceBell</div>
+ <div class="top-right"><span><svg><use href="#lock"/></svg>Offline · Session only</span><button class="outline" id="help">How it works</button></div>
+</div></header>
+<main class="wide">
+<div class="intro">
+ <div><h1>Draw a <em>sign.</em></h1><p>Try one stroke, then choose whether to show your message.</p></div>
+ <aside class="session"><span><b id="count">9</b> examples</span><button id="reset" disabled><svg><use href="#reset-icon"/></svg>Reset</button></aside>
+</div>
+<div class="layout">
+ <section aria-label="Draw and preview" class="desk">
+ <div class="board" id="board">
+  <div class="bar"><strong id="padTitle">Drawing pad</strong><button class="outline" id="clear" disabled><svg><use href="#back"/></svg>Clear</button></div>
+  <canvas id="pad" aria-label="Draw one sign with your pointer. You can also choose any message directly."></canvas>
+  <div class="guide" id="guide"><svg viewBox="0 0 280 138" id="ghost"></svg><span id="cue">Start at the dot</span></div>
+  <div id="teachTip" hidden>Use one continuous stroke</div>
+  <button class="outline" id="sample"><svg><use href="#play"/></svg>Try a sample</button>
+ </div>
+ <div class="result" id="result" aria-live="polite" aria-atomic="true">
+  <div><span id="status">Preview</span><strong id="message">Your message will appear here</strong></div>
+  <button class="primary" id="show" disabled><svg><use href="#expand"/></svg>Show card</button>
+ </div>
+ </section>
+ <section id="shelf" aria-labelledby="cardsTitle">
+ <div class="sideTitle"><h2 id="cardsTitle">My signs</h2><span>3 cards</span></div>
+ <p>Tap a card to preview it, or teach a new sign.</p>
+ <div id="cards"></div>
+ </section>
+ <section id="teach" hidden>
+  <div class="sideTitle"><h2 id="teachTitle" tabindex="-1">Teach a sign</h2><button aria-label="Cancel training" id="cancel"><svg><use href="#close"/></svg></button></div>
+  <p>Choose a stroke that feels easy. Draw it three times in the same direction.</p>
+  <label for="phrase">Card text</label><input id="phrase" autocomplete="off" maxlength="48" required>
+  <div class="dots" id="dots"></div><p id="hint" role="status"></p>
+  <div class="row"><button class="outline" id="undo"><svg><use href="#back"/></svg>Undo</button><button class="outline" id="restart">Retry</button><button class="primary" id="save" disabled>Save sign</button></div>
+  <p class="fine">Your changes clear when you reload or close the page.</p>
+ </section>
+</div>
+<details id="model"><summary>How did it decide?</summary>
+ <p id="feedback">Draw a sign to compare it with the examples for each message.</p>
+ <div id="scores"></div>
+ <p>Lower distances are closer. The nearest two examples per card count. TraceBell makes no guess if the smallest average is above 0.115 or the next card is less than 0.058 away from it.</p></details>
+<footer>Classroom prototype · Nothing is sent automatically. Reload to erase your changes.</footer>
+</main>
+<dialog id="info">
+ <button class="exit" aria-label="Close" autofocus><svg><use href="#close"/></svg></button>
+ <h2>Make a sign your own</h2>
+ <ol><li>Follow a line from its dot, anywhere on the pad. Try a different speed or size. A tap or a very short mark won't count.</li>
+ <li>Choose <b>Teach</b> and draw three examples to replace a sign. Try a stroke from left to right for “I’m ready.” Draw it again to test the new sign.</li>
+ <li>Check the preview. If the guess is wrong, choose the card directly. <b>Show card</b> fills the screen until you close it.</li></ol>
+ <p>Each drawing becomes 32 points. An offline classifier compares their positions to your examples. Direction matters. Different signs can still be confused.</p>
+ <p>Use a mouse, pen or touch. With a keyboard, Tab to a card and press Enter, or use keys 1–3. Esc closes a card. Changes stay in memory only until you leave or reload.</p>
+ <p>This is a classroom prototype. Feedback from students is still needed.</p>
+</dialog>
+<dialog id="display"><div><div id="largeIcon"></div><h2></h2><button class="primary exit" autofocus><svg><use href="#close"/></svg>Close card</button></div></dialog>
+<dialog id="forget"><h2>Reset all three cards?</h2><p>This will remove the signs and phrases you taught in this session.</p>
+<div class="row"><button class="outline exit" autofocus>Cancel</button><button class="primary" id="erase">Reset cards</button></div></dialog>
+</body>
+</html>
